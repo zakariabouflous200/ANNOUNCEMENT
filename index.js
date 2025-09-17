@@ -19,7 +19,7 @@ const client = new Client({
     partials: [Partials.Channel]
 });
 
-// Slash command registration
+
 const commands = [
     new SlashCommandBuilder()
         .setName('a')
@@ -41,13 +41,13 @@ const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
     }
 })();
 
-// Function to send DMs with progress to admin DM
+
 async function sendDMsWithCount(embed, members, adminUser) {
     const nonBotMembers = members.filter(m => !m.user.bot);
     const total = nonBotMembers.size;
     let count = 0;
 
-    // Send progress message to admin DM
+  
     let progressMessage;
     try {
         progressMessage = await adminUser.send(`Sending announcement: 0/${total} members`);
@@ -64,17 +64,17 @@ async function sendDMsWithCount(embed, members, adminUser) {
         }
         count++;
 
-        // Update progress in admin DM
+       
         try {
             await progressMessage.edit(`Sending announcement: ${count}/${total} members`);
         } catch (err) {
             console.log("Failed to update progress message in admin DM, continuing...");
         }
 
-        await new Promise(resolve => setTimeout(resolve, 500)); // 0.5s delay
+        await new Promise(resolve => setTimeout(resolve, 500)); 
     }
 
-    // Final message
+    
     try {
         await progressMessage.edit(`Announcement sent to ${count}/${total} members!`);
     } catch (err) {
@@ -82,20 +82,20 @@ async function sendDMsWithCount(embed, members, adminUser) {
     }
 }
 
-// Bot ready
+
 client.once('ready', () => {
     console.log(`Logged in as ${client.user.tag}`);
 });
 
-// Interaction handling
+
 client.on('interactionCreate', async interaction => {
     if (interaction.isChatInputCommand() && interaction.commandName === 'a') {
-        // Only admins
+        
         if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
             return interaction.reply({ content: 'Only admins can use this command.', ephemeral: true });
         }
 
-        // Create modal
+        
         const modal = new ModalBuilder()
             .setCustomId('announcementModal')
             .setTitle('Create Announcement');
@@ -127,7 +127,7 @@ client.on('interactionCreate', async interaction => {
         await interaction.showModal(modal);
     }
 
-    // Modal submission
+    
     if (interaction.isModalSubmit() && interaction.customId === 'announcementModal') {
         const title = interaction.fields.getTextInputValue('titleInput');
         const description = interaction.fields.getTextInputValue('descInput');
@@ -139,7 +139,7 @@ client.on('interactionCreate', async interaction => {
             .setImage(image)
             .setColor('Green');
 
-        // Reply ephemeral to confirm modal submission
+        
         await interaction.reply({ content: 'Preparing to send announcement...', ephemeral: true });
 
         let members;
@@ -150,8 +150,8 @@ client.on('interactionCreate', async interaction => {
             return interaction.followUp({ content: 'Failed to fetch members.', ephemeral: true });
         }
 
-        // Send progress and announcement to admin DM
-        const adminUser = interaction.user; // the admin who ran the command
+      
+        const adminUser = interaction.user; 
         await sendDMsWithCount(embed, members, adminUser);
     }
 });
